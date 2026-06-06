@@ -1,0 +1,6 @@
+<https://bricksandminifigs.com/blog/blog/2026/06/04/bricks-and-minifigs-salem-joshua-johnson-brandon-best-resignation/>; rel="original",
+<http://archive.md/timegate/https://bricksandminifigs.com/blog/blog/2026/06/04/bricks-and-minifigs-salem-joshua-johnson-brandon-best-resignation/>; rel="timegate",
+<http://archive.md/20260604182902/https://bricksandminifigs.com/blog/blog/2026/06/04/bricks-and-minifigs-salem-joshua-johnson-brandon-best-resignation/>; rel="first memento"; datetime="Thu, 04 Jun 2026 18:29:02 GMT",
+<http://archive.md/20260604234322/https://bricksandminifigs.com/blog/blog/2026/06/04/bricks-and-minifigs-salem-joshua-johnson-brandon-best-resignation/>; rel="memento"; datetime="Thu, 04 Jun 2026 23:43:22 GMT",
+<http://archive.md/20260605072734/https://bricksandminifigs.com/blog/blog/2026/06/04/bricks-and-minifigs-salem-joshua-johnson-brandon-best-resignation/>; rel="last memento"; datetime="Fri, 05 Jun 2026 07:27:34 GMT",
+<http://archive.md/timemap/https://bricksandminifigs.com/blog/blog/2026/06/04/bricks-and-minifigs-salem-joshua-johnson-brandon-best-resignation/>; rel="self"; type="application/link-format"; from="Thu, 04 Jun 2026 18:29:02 GMT"; until="Fri, 05 Jun 2026 07:27:34 GMT"
