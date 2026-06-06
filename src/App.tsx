@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, fetchContent, fetchTimemap } from './api/client';
 import { DiffPanel } from './components/DiffPanel';
 import { SessionPanel } from './components/SessionPanel';
 import { SnapshotPicker } from './components/SnapshotPicker';
 import { SnapshotTimeline } from './components/SnapshotTimeline';
 import { UrlBar } from './components/UrlBar';
+import { useSnapshotChangeCounts } from './hooks/useSnapshotChangeCounts';
 import { parseInputUrl } from './lib/parseUrl';
 import { getArchiveBrowserUrl, getSnapshotBrowserUrl } from './lib/archiveUrls';
 import { log, logError, logWarn } from './lib/log';
@@ -36,6 +37,17 @@ export default function App() {
   const [rightIndex, setRightIndex] = useState(0);
   const [leftContent, setLeftContent] = useState<ExtractedContent | null>(null);
   const [rightContent, setRightContent] = useState<ExtractedContent | null>(null);
+  const [contentCache, setContentCache] = useState<Record<string, ExtractedContent>>({});
+  const contentCacheRef = useRef(contentCache);
+  contentCacheRef.current = contentCache;
+  const [sessionTick, setSessionTick] = useState(0);
+
+  const { changeCounts, loadingChanges } = useSnapshotChangeCounts(
+    snapshots,
+    sessionTick,
+    contentCache,
+    setContentCache,
+  );
   const [granularity, setGranularity] = useState<DiffGranularity>('paragraph');
   const [view, setView] = useState<DiffView>('unified');
   const [highlightMode, setHighlightMode] = useState<DiffHighlightMode>(readHighlightMode);
@@ -44,7 +56,6 @@ export default function App() {
     setHighlightMode(mode);
     localStorage.setItem(HIGHLIGHT_MODE_KEY, mode);
   }
-  const [sessionTick, setSessionTick] = useState(0);
 
   const loadTimemap = useCallback(async () => {
     setError(null);
@@ -52,6 +63,7 @@ export default function App() {
     setLoadingTimemap(true);
     setLeftContent(null);
     setRightContent(null);
+    setContentCache({});
 
     try {
       const parsed = parseInputUrl(url);
@@ -110,9 +122,22 @@ export default function App() {
     log('Loading content', { left: left.url, right: right.url });
 
     try {
-      const leftData = await fetchContent(left.url);
-      await new Promise((r) => setTimeout(r, 500));
-      const rightData = await fetchContent(right.url);
+      const cachedLeft = contentCacheRef.current[left.url];
+      const cachedRight = contentCacheRef.current[right.url];
+
+      const leftData = cachedLeft ?? (await fetchContent(left.url));
+      if (!cachedLeft) {
+        setContentCache((prev) => ({ ...prev, [left.url]: leftData }));
+      }
+
+      if (!cachedRight) {
+        await new Promise((r) => setTimeout(r, 500));
+      }
+
+      const rightData = cachedRight ?? (await fetchContent(right.url));
+      if (!cachedRight) {
+        setContentCache((prev) => ({ ...prev, [right.url]: rightData }));
+      }
       log('Content loaded', {
         left: { title: leftData.title, paragraphs: leftData.paragraphs.length },
         right: { title: rightData.title, paragraphs: rightData.paragraphs.length },
@@ -154,10 +179,8 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <div>
-          <h1>ArchiveDiff</h1>
-          <p className="subtitle">Compare archive.is snapshots side by side</p>
-        </div>
+        <h1>ArchiveDiff</h1>
+        <p className="subtitle">Compare archive.is snapshots side by side</p>
       </header>
 
       <UrlBar value={url} loading={loadingTimemap} onChange={setUrl} onSubmit={loadTimemap} />
@@ -212,16 +235,22 @@ export default function App() {
             </p>
           )}
 
-          <SnapshotTimeline
-            snapshots={snapshots}
-            leftUrl={snapshots[leftIndex]?.url ?? ''}
-            rightUrl={snapshots[rightIndex]?.url ?? ''}
-          />
-
           {snapshots.length === 1 ? (
             <div className="banner banner-info">Only one snapshot exists — nothing to diff yet.</div>
           ) : (
             <>
+              <SnapshotTimeline
+                snapshots={snapshots}
+                changeCounts={changeCounts}
+                loadingChanges={loadingChanges}
+                leftIndex={leftIndex}
+                rightIndex={rightIndex}
+                onSelectIndices={(left, right) => {
+                  setLeftIndex(left);
+                  setRightIndex(right);
+                }}
+              />
+
               <SnapshotPicker
                 snapshots={snapshots}
                 leftIndex={leftIndex}

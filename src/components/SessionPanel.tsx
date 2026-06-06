@@ -58,31 +58,35 @@ export function SessionPanel({ onSaved, verificationUrl }: SessionPanelProps) {
   return (
     <div className="session-panel">
       <div className="session-status">
-        {serverSession?.playwright ? (
-          <span className="session-ok">
-            Playwright session active
-            {serverSession.savedAt
-              ? ` (saved ${new Date(serverSession.savedAt).toLocaleString()})`
-              : ''}
-            {serverSession.cookieNames.length > 0
-              ? ` — ${serverSession.cookieNames.join(', ')}`
-              : ''}
-          </span>
-        ) : hasSession ? (
-          <span className="session-ok">Session active (browser cookies)</span>
-        ) : (
-          <span className="session-warn">
-            No session — run <code>npm run auth</code> once to pass archive.is verification
-          </span>
-        )}
-        <button type="button" className="btn-secondary" onClick={() => setOpen((v) => !v)}>
-          {open ? 'Close' : 'Session help'}
-        </button>
-        {hasBrowserCookies && (
-          <button type="button" className="btn-secondary" onClick={clear}>
-            Clear browser cookies
+        <span className="session-status-text">
+          {serverSession?.playwright ? (
+            <span className="session-ok">
+              Playwright session active
+              {serverSession.savedAt
+                ? ` (saved ${new Date(serverSession.savedAt).toLocaleString()})`
+                : ''}
+              {serverSession.cookieNames.length > 0
+                ? ` — ${serverSession.cookieNames.join(', ')}`
+                : ''}
+            </span>
+          ) : hasSession ? (
+            <span className="session-ok">Session active (browser cookies)</span>
+          ) : (
+            <span className="session-warn">
+              No session — run <code>npm run auth</code> once to pass archive.is verification
+            </span>
+          )}
+        </span>
+        <div className="session-status-actions">
+          <button type="button" className="btn-secondary" onClick={() => setOpen((v) => !v)}>
+            {open ? 'Close' : 'Session help'}
           </button>
-        )}
+          {hasBrowserCookies && (
+            <button type="button" className="btn-secondary" onClick={clear}>
+              Clear browser cookies
+            </button>
+          )}
+        </div>
       </div>
 
       {saveMessage && <p className="session-message">{saveMessage}</p>}

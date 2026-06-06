@@ -2,6 +2,8 @@
 
 Compare archive.is snapshots side by side with paragraph and word-level diffs.
 
+![ArchiveDiff screenshot](assets/screenshot-archivediff.png)
+
 ## Quick start
 
 ```bash
@@ -43,7 +45,7 @@ npm run auth
 
 1. A Chrome window opens to archive.is
 2. Complete the captcha manually
-3. Script detects success and saves session to `.archivediff/`
+3. Session saves when the archive page loads, or press **Enter** in the terminal when done
 4. Reload snapshots in the app — fetches use the saved browser session automatically
 
 With a specific URL:

@@ -5,7 +5,11 @@
 }
 
 .app-header {
-  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
 }
 
 .app-header h1 {
@@ -14,9 +18,10 @@
   font-weight: 650;
 }
 
-.subtitle {
-  margin: 0.25rem 0 0;
+.app-header .subtitle {
+  margin: 0;
   color: #9aa3b5;
+  font-size: 1rem;
 }
 
 .url-bar {
@@ -73,9 +78,20 @@
 
 .session-status {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+.session-status-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.session-status-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
 }
 
 .session-ok {
@@ -197,35 +213,108 @@
   word-break: break-all;
 }
 
-.snapshot-timeline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1rem 0;
+.snapshot-timeline-chart {
+  margin-bottom: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #222938;
+  border-radius: 10px;
+  background: #111318;
+  overflow: hidden;
 }
 
-.timeline-label {
-  color: #9aa3b5;
+.timeline-chart-body {
+  position: relative;
+  overflow: hidden;
 }
 
-.timeline-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.timeline-chart-svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+}
+
+.timeline-axis {
+  stroke: #2a3348;
+  stroke-width: 1.5;
+}
+
+.timeline-range {
+  fill: rgba(61, 111, 214, 0.12);
+}
+
+.timeline-dot-group {
+  cursor: pointer;
+}
+
+.timeline-dot-hit {
+  fill: transparent;
 }
 
 .timeline-dot {
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: #1a2030;
-  border: 1px solid #2a3142;
-  font-size: 0.85rem;
+  fill: #5a6478;
+  stroke: #111318;
+  stroke-width: 1.5;
+  transition: fill 0.15s ease;
 }
 
-.timeline-dot.selected {
-  border-color: #3d6fd6;
-  background: #1a2848;
+.timeline-dot.loading {
+  fill: #3d4658;
+  animation: timeline-pulse 1.2s ease-in-out infinite;
+}
+
+.timeline-dot-group:hover .timeline-dot,
+.timeline-dot-group.active .timeline-dot {
+  fill: #8b96ab;
+}
+
+.timeline-dot-group.selected .timeline-dot {
+  fill: #3d6fd6;
+}
+
+.timeline-dot-ring {
+  fill: none;
+  stroke: #3d6fd6;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.timeline-tick {
+  fill: #6b758a;
+  font-size: 10px;
+}
+
+.timeline-tooltip {
+  position: absolute;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  background: #1a2030;
+  border: 1px solid #2a3348;
+  font-size: 0.75rem;
+  color: #9aa3b5;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(10px, -50%);
+  z-index: 1;
+}
+
+.timeline-tooltip.flip-left {
+  transform: translate(calc(-100% - 10px), -50%);
+}
+
+.timeline-tooltip strong {
+  color: #c8d0de;
+}
+
+@keyframes timeline-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .snapshot-picker {

@@ -10,9 +10,7 @@ import {
   hasPlaywrightSession,
   STORAGE_STATE_PATH,
 } from './session.js';
-
-const CHALLENGE_RE =
-  /one more step|checking your browser|cf-browser-verification|please wait while/i;
+import { isChallengeHtml, isVerifiedArchivePage } from './verification.js';
 
 const LAUNCH_ARGS = [
   '--disable-blink-features=AutomationControlled',
@@ -23,12 +21,6 @@ const LAUNCH_ARGS = [
 let browser: Browser | null = null;
 let context: BrowserContext | null = null;
 let contextLoadedAt = 0;
-
-function isChallengeHtml(html: string): boolean {
-  if (html.length < 5000 && CHALLENGE_RE.test(html)) return true;
-  if (/^[\s\S]{0,15000}one more step[\s\S]{0,5000}$/i.test(html)) return true;
-  return false;
-}
 
 function sessionUpdatedSinceLoad(): boolean {
   const meta = getSessionMeta();
@@ -126,13 +118,9 @@ export async function waitForVerifiedPage(
 
   while (Date.now() - start < timeoutMs) {
     const html = await page.content();
-    const challenged = isChallengeHtml(html);
-    const hasContent =
-      html.length > 8000 ||
-      /rel="memento"|id="HEADER"|archive\.(is|md|today)/i.test(html);
 
-    if (!challenged && hasContent) {
-      log('Verification complete — saving session');
+    if (isVerifiedArchivePage(html)) {
+      log('Verification complete — archive page detected');
       await page.waitForTimeout(2000);
       return;
     }
